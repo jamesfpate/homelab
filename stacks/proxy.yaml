@@ -49,6 +49,10 @@ services:
       - --entrypoints.websecure.http.tls.certresolver=dns-cloudflare
       - --entrypoints.websecure.http.tls.domains[0].main=$DOMAIN
       - --entrypoints.websecure.http.tls.domains[0].sans=*.$DOMAIN
+      # Old domain (jamespate.net, moved to jamespate.dev 2026-11): its own cert so old links and saved app URLs
+      # get a clean redirect (old-domain router below) instead of a certificate error. Drop both when it lapses.
+      - --entrypoints.websecure.http.tls.domains[1].main=$OLD_DOMAIN
+      - --entrypoints.websecure.http.tls.domains[1].sans=*.$OLD_DOMAIN
       #- --certificatesResolvers.dns-cloudflare.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory # LetsEncrypt Staging Server - uncomment when testing
       - --certificatesResolvers.dns-cloudflare.acme.storage=/etc/traefik/acme.json
       - --certificatesResolvers.dns-cloudflare.acme.email=${EMAIL}
@@ -73,4 +77,12 @@ services:
       - "traefik.http.routers.traefik-dashboard.service=api@internal"
       - "traefik.http.services.traefik-dashboard-service.loadbalancer.server.port=8080" #needed
       - "traefik.http.routers.traefik-dashboard.middlewares=ipallowlist"
+      # <name>.$OLD_DOMAIN -> <name>.$DOMAIN, same path (permanent)
+      - "traefik.http.routers.old-domain.entrypoints=websecure"
+      - "traefik.http.routers.old-domain.rule=HostRegexp(`^.+\\.${OLD_DOMAIN}$$`)"
+      - "traefik.http.routers.old-domain.service=noop@internal"
+      - "traefik.http.routers.old-domain.middlewares=old-domain"
+      - "traefik.http.middlewares.old-domain.redirectregex.regex=^https://([^/]+)\\.${OLD_DOMAIN}(.*)$$"
+      - "traefik.http.middlewares.old-domain.redirectregex.replacement=https://$${1}.${DOMAIN}$${2}"
+      - "traefik.http.middlewares.old-domain.redirectregex.permanent=true"
     restart: unless-stopped

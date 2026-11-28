@@ -3,7 +3,7 @@ networks:
     external: true
 
 services:
-  # Winnow's website (winnow.jamespate.net), public through the Cloudflare tunnel like Seerr: the tunnel's public
+  # Winnow's website (winnow.jamespate.dev), public through the Cloudflare tunnel like Seerr: the tunnel's public
   # hostname points straight at http://192.168.60.72, not Traefik. Static nginx; source is site/ in jamesfpate/winnow,
   # whose CI pushes ghcr.io/jamesfpate/winnow-site:latest (picked up at the 03:00 auto-update).
   winnow-site:
