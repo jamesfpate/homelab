@@ -35,6 +35,10 @@ services:
       - --entrypoints.web.address=:80
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.tls=true
+      # Traefik v3 cuts a request after 60s; a single-request Immich upload of a big photo/video over Tailscale takes
+      # longer ("Software caused connection abort" on the phone). Immich's proxy docs recommend 600s.
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=600s
+      - --entrypoints.websecure.transport.respondingTimeouts.writeTimeout=600s
       #redirect http to https
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https

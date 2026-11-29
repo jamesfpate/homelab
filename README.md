@@ -82,9 +82,11 @@ Validate a stack: `docker compose -f stacks/<stack>.yaml config`
 - Internal names are per-host UDM local DNS records (A -> 192.168.1.2, Traefik); no wildcard. New Traefik service = add a record.
 - Public DNS also has `*.jamespate.dev -> 192.168.1.2` (Cloudflare, DNS-only), so the internal names resolve on devices whose DNS
   bypasses the UDM (the work laptop via Zscaler); the address is only reachable on the LAN/VPN. Explicit records (`wg`, `request`, `winnow`) win.
-- Domain: `jamespate.dev` since 2026-11 (was `jamespate.net`). Traefik still holds a `*.jamespate.net` cert and
-  redirects `<name>.jamespate.net` to `<name>.jamespate.dev` (`OLD_DOMAIN` in .env); the tunnel serves both names for
-  `request` and `winnow`, and `wg.jamespate.net` is a CNAME to `wg.jamespate.dev`. Mail (Fastmail) is separate DNS.
+- Domain: `jamespate.dev` since 2026-11 (was `jamespate.net`). Cloudflare redirect rules on the jamespate.net zone send
+  `<name>.jamespate.net` to `<name>.jamespate.dev` (same path) and the apex/www to `jamespate.dev`, for everyone (the
+  `*`, apex and `www` records are proxied placeholders, 192.0.2.1). Traefik also holds a `*.jamespate.net` cert and
+  redirects (`OLD_DOMAIN` in .env) for LAN devices still using UDM `.net` records; drop it once those are gone.
+  Mail (Fastmail) is separate DNS.
 - Keep 192.168.1.50-53 and other container IPs outside the UDM DHCP range (Docker assigns them, UDM doesn't know).
 - If casting to the Onkyo wakes the TV: LG SIMPLINK Auto Power Sync off (keeps ARC/volume control).
 
