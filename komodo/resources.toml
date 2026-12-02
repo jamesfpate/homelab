@@ -91,6 +91,18 @@ registry_account = "jamesfpate"
 auto_update = true
 
 [[stack]]
+name = "github-runner"
+tags = ["homelab"]
+[stack.config]
+server = "Unraid"
+project_name = "github-runner"
+repo = "jamesfpate/homelab"
+branch = "main"
+file_paths = ["stacks/github-runner.yaml"]
+additional_env_files = [{ path = "/mnt/user/appdata/env/.env", track = false }]
+auto_update = true
+
+[[stack]]
 name = "fusion"
 tags = ["homelab"]
 [stack.config]
