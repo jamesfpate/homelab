@@ -15,8 +15,8 @@ Infrastructure-as-code for Docker services on Unraid: Docker Compose stacks depl
   - `typing.yaml` - kids typing game (`apps/typing`, static page, internal only)
   - `photos.yaml` - Immich photo library (originals on the `family` ZFS mirror, ML on the GPU)
   - `winnow-site.yaml` - Winnow's website, public via the Cloudflare tunnel (ghcr.io image built by jamesfpate/winnow)
-  - `github-runner.yaml` - self-hosted GitHub Actions runner (label `homelab`) for the private jamesfpate/winnow-desktop's
-    Linux jobs; ephemeral, with the Docker socket. `GH_RUNNER_TOKEN` in the .env. Never attach it to a public repo.
+  - `github-runner.yaml` - three self-hosted GitHub Actions runners (label `homelab`, own work folders) for the private
+    jamesfpate/winnow-desktop's Linux jobs; ephemeral, with the Docker socket. `GH_RUNNER_TOKEN` in the .env. Never attach them to a public repo.
   - `fusion.yaml` - Part Bench, parametric CAD in the browser (private ghcr.io image pinned to a commit, internal only)
 - `apps/` - small first-party services built by Komodo from this repo (`musicflow`, `typing`). "Deploy on push" only
   redeploys a stack whose compose file changed, so an app-only change also needs a bump of the stack's `x-app-version`.

@@ -1,32 +1,62 @@
+# Self-hosted GitHub Actions runners for the PRIVATE jamesfpate/winnow-desktop only (never a public repo: anyone who
+# can open a pull request there could run code here). They run its Linux jobs (Android, site image + deploy, export,
+# stats) so they don't use the private repo's Actions minutes; Mac, Windows and iPhone builds stay on GitHub's
+# runners. Workflows pick them with `runs-on: [self-hosted, homelab]`; three, so a push's jobs run side by side.
+# Ephemeral: one job per registration, then the container exits and restarts clean. Jobs get the host's Docker
+# socket (Flutter builds in the cirruslabs image, building and redeploying the winnow-site image), which is root on
+# Unraid, hence the single private repo. Each also mounts the winnow-site stack's compose file, so the Site job can
+# redeploy it right after pushing the image. Each runner has its own work folder, at the same path inside and out
+# (containers a job starts mount its checkout by path). Floating tag on purpose: GitHub refuses runner versions that
+# fall too far behind, so it follows the 03:00 auto-update.
+# GH_RUNNER_TOKEN in the server .env: fine-grained token, jamesfpate/winnow-desktop only, Administration read/write
+# (the image uses it to get a registration token each start).
+x-runner: &runner
+  image: myoung34/github-runner:ubuntu-noble
+  restart: unless-stopped
+  labels:
+    - "traefik.enable=false"
+
+x-env: &env
+  REPO_URL: https://github.com/jamesfpate/winnow-desktop
+  RUNNER_SCOPE: repo
+  ACCESS_TOKEN: ${GH_RUNNER_TOKEN}
+  LABELS: homelab
+  EPHEMERAL: "true"
+  DISABLE_AUTO_UPDATE: "true"
+
 services:
-  # Self-hosted GitHub Actions runner for the PRIVATE jamesfpate/winnow-desktop only (never a public repo: anyone
-  # who can open a pull request there could run code here). Runs its Linux jobs (Android, site image + deploy,
-  # export, stats) so they don't use the private repo's Actions minutes; Mac, Windows and iPhone builds stay on
-  # GitHub's runners. Workflows pick it with `runs-on: [self-hosted, homelab]`.
-  # Ephemeral: one job per registration, then the container exits and restarts clean. Jobs get the host's Docker
-  # socket (container jobs, building and redeploying the winnow-site image), which is root on Unraid, hence the
-  # single private repo. Floating tag on purpose: GitHub refuses runner versions that fall too far behind, so it
-  # follows the 03:00 auto-update.
-  # GH_RUNNER_TOKEN in the server .env: fine-grained token, jamesfpate/winnow-desktop only, Administration read/write
-  # (the image uses it to get a registration token each start).
-  github-runner:
-    image: myoung34/github-runner:ubuntu-noble
-    container_name: github-runner
-    restart: unless-stopped
+  github-runner-1:
+    <<: *runner
+    container_name: github-runner-1
     environment:
-      REPO_URL: https://github.com/jamesfpate/winnow-desktop
-      RUNNER_SCOPE: repo
-      ACCESS_TOKEN: ${GH_RUNNER_TOKEN}
-      RUNNER_NAME: homelab
-      LABELS: homelab
-      EPHEMERAL: "true"
-      DISABLE_AUTO_UPDATE: "true"
-      # Container jobs mount the work folder by its path on the host, so it's the same path inside and out.
-      RUNNER_WORKDIR: /mnt/apps/appdata/github-runner/work
+      <<: *env
+      RUNNER_NAME: homelab-1
+      RUNNER_WORKDIR: /mnt/apps/appdata/github-runner/work-1
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - /mnt/apps/appdata/github-runner/work:/mnt/apps/appdata/github-runner/work
-      # The winnow-site stack's compose file, so the Site job can redeploy it right after pushing the image.
       - /mnt/user/appdata/komodo/periphery/stacks/winnow-site:/stacks/winnow-site:ro
-    labels:
-      - "traefik.enable=false"
+      - /mnt/apps/appdata/github-runner/work-1:/mnt/apps/appdata/github-runner/work-1
+
+  github-runner-2:
+    <<: *runner
+    container_name: github-runner-2
+    environment:
+      <<: *env
+      RUNNER_NAME: homelab-2
+      RUNNER_WORKDIR: /mnt/apps/appdata/github-runner/work-2
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /mnt/user/appdata/komodo/periphery/stacks/winnow-site:/stacks/winnow-site:ro
+      - /mnt/apps/appdata/github-runner/work-2:/mnt/apps/appdata/github-runner/work-2
+
+  github-runner-3:
+    <<: *runner
+    container_name: github-runner-3
+    environment:
+      <<: *env
+      RUNNER_NAME: homelab-3
+      RUNNER_WORKDIR: /mnt/apps/appdata/github-runner/work-3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /mnt/user/appdata/komodo/periphery/stacks/winnow-site:/stacks/winnow-site:ro
+      - /mnt/apps/appdata/github-runner/work-3:/mnt/apps/appdata/github-runner/work-3
