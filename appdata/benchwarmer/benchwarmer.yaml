@@ -1,0 +1,15 @@
+# benchwarmer (stacks/github-runner.yaml): self-hosted runners for the private repos' Linux jobs. Copy to
+# /mnt/user/appdata/benchwarmer/benchwarmer.yaml. Private repos only: never list a public one (benchwarmer refuses
+# them anyway). A new private app: add a line here and add the repo to the GH_RUNNER_TOKEN token.
+owner: jamesfpate
+repos:
+  winnow-desktop: { warm: 2, max: 5 }
+max_total: 6
+labels: [homelab]
+# Same path inside and out: runners' work folders, which containers that jobs start mount by path.
+work_dir: /mnt/apps/appdata/benchwarmer/work
+volumes:
+  - /var/run/docker.sock:/var/run/docker.sock
+  # The winnow-site stack's compose file, so Winnow's Site job can redeploy it right after pushing the image.
+  - /mnt/user/appdata/komodo/periphery/stacks/winnow-site:/stacks/winnow-site:ro
+listen: ":8080"
